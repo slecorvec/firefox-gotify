@@ -1,12 +1,15 @@
 # Gotify Unread — Firefox extension
 
 [![CI](https://github.com/slecorvec/firefox-gotify/actions/workflows/ci.yml/badge.svg)](https://github.com/slecorvec/firefox-gotify/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/slecorvec/firefox-gotify/actions/workflows/codeql.yml/badge.svg)](https://github.com/slecorvec/firefox-gotify/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/slecorvec/firefox-gotify/badge)](https://scorecard.dev/viewer/?uri=github.com/slecorvec/firefox-gotify)
 [![License: 0BSD](https://img.shields.io/badge/license-0BSD-blue.svg)](LICENSE)
 
 > [!NOTE]
 > Unofficial: this extension is not affiliated with, nor endorsed by, the
-> [Gotify](https://gotify.net) project.
+> [Gotify](https://gotify.net) project. Its icon is the Gotify logo, from
+> [github.com/gotify/logo](https://github.com/gotify/logo) (CC BY 4.0, see
+> [`src/icons/LICENSE.md`](src/icons/LICENSE.md)).
 
 Firefox extension for [Gotify](https://gotify.net): an unread badge counting every
 message received since you last opened it — including those sent while the browser was
@@ -82,6 +85,12 @@ findings, fixes).
 
 Reporting a vulnerability: see [SECURITY.md](SECURITY.md).
 
+## Install
+
+Releases: [GitHub releases](https://github.com/slecorvec/firefox-gotify/releases) (zip
+with a verifiable build provenance, see [RELEASING.md](RELEASING.md)), and soon
+addons.mozilla.org for a signed, auto-updating install.
+
 ## Install (development)
 
 1. In Gotify: Clients → Create client, copy the token.
@@ -110,11 +119,18 @@ CI ([`.github/workflows/`](.github/workflows/)) runs on every push to master and
 pull request:
 [MegaLinter](https://megalinter.io) (ESLint, Stylelint, HTMLHint, JSONLint, markdownlint,
 yamllint, actionlint, hadolint, secretlint, Trivy), [gitleaks](https://github.com/gitleaks/gitleaks)
-on the full history, and the end-to-end test. Actions are pinned by commit SHA;
-[OpenSSF Scorecard](https://scorecard.dev) grades the supply chain weekly.
+on the full history, the end-to-end test, and [CodeQL](https://codeql.github.com)
+(JavaScript and workflows, also weekly). Actions are pinned by commit SHA and container
+images by digest; [OpenSSF Scorecard](https://scorecard.dev) grades the supply chain
+weekly.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
+Dependencies (development tools and test images only) are updated by Dependabot every
+week. Minor and patch updates of npm packages and Docker images merge by themselves
+once CI is green; GitHub Actions and major updates wait for a review.
+
 ## License
 
-[0BSD](LICENSE) — do whatever you want with it.
+[0BSD](LICENSE) — do whatever you want with it. Except the icon: the Gotify logo,
+[CC BY 4.0](src/icons/LICENSE.md).

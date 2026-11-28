@@ -19,8 +19,10 @@ on the web (cloud sessions); nothing here depends on any other infrastructure.
 | `test/unit/`                   | Property tests (fast-check) of `src/gotify.js`, in Node      |
 | `test/e2e/`                    | Throwaway Gotify server + headless Firefox ESR (geckodriver) |
 | `.github/workflows/ci.yml`     | MegaLinter, gitleaks (full history), e2e                     |
-| `.github/` (others)            | OpenSSF Scorecard workflow, Dependabot config                |
+| `.github/` (others)            | CodeQL and OpenSSF Scorecard workflows, Dependabot config    |
 | `CONTRIBUTING.md`, `README.md` | Rules for contributors; README "Features" list               |
+| `.github/…/release.yml`        | Tag `vX.Y.Z` → zip, provenance attestation, release, AMO     |
+| `RELEASING.md`                 | Release steps and the owner's one-time AMO setup             |
 
 ## Workflow
 
@@ -79,7 +81,17 @@ docker buildx build --build-context ccr=/root/.ccr -f /tmp/Dockerfile.local \
   -t firefox-gotify-e2e-e2e --load .
 ```
 
-Docker Hub may answer `429 Too Many Requests`: retry `docker pull` after a short wait.
+Docker Hub limits anonymous pulls per IP, and cloud sessions share their outbound IP:
+expect `429 Too Many Requests`. When the environment defines `DOCKERHUB_USERNAME` and
+`DOCKERHUB_TOKEN` (a read-only Docker Hub access token), log in once `dockerd` is up,
+before building; the token goes through stdin, never on screen or in a command line:
+
+```sh
+[ -n "${DOCKERHUB_TOKEN:-}" ] &&
+  printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+```
+
+Without them, retry `docker pull` after a short wait.
 
 **Done criterion:** the PR's CI run (MegaLinter, gitleaks, e2e) is green; report its URL.
 
@@ -106,9 +118,9 @@ E2E gotchas (Firefox ESR, geckodriver, selenium-webdriver, headless):
   merges it on GitHub.
 - No secret in the repo or in the session. The addons.mozilla.org signing credentials
   stay out of reach of the agent (a release is the owner's action).
-- Workflows: actions pinned by commit SHA, minimal permissions (`permissions: {}` at the
-  top, except `scorecard.yml` which needs `read-all`), `persist-credentials: false`,
-  never `pull_request_target`.
+- Workflows: actions pinned by commit SHA, container images by digest, minimal
+  permissions (`permissions: {}` at the top, except `scorecard.yml` which needs
+  `read-all`), `persist-credentials: false`, never `pull_request_target`.
 
 ## Self-review
 
