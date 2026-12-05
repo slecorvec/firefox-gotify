@@ -56,7 +56,7 @@ Upload, in this order, with these captions:
 
 They are 1280×800, as AMO asks. To refresh them after a change of look, take the
 *screenshots* artifact of the pull request's CI run (or run the e2e test: they land in
-`/tmp/screenshots` of its container).
+`/home/node/screenshots` of its container).
 
 ## Other fields
 

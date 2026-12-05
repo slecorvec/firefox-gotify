@@ -58,7 +58,7 @@ jobs:
       # change looks like, one click away from the pull request's checks.
       - name: Collect screenshots
         if: always()
-        run: docker compose -f test/e2e/compose.yml cp e2e:/tmp/screenshots screenshots || true
+        run: docker compose -f test/e2e/compose.yml cp e2e:/home/node/screenshots screenshots || true
       - id: screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,16 +1,18 @@
 // Screenshots of the popup and the options page, light and dark, from a demo data set
 // on the throwaway Gotify server (a user of its own, nothing real). Written to
-// $SCREENSHOTS_DIR (default /tmp/screenshots); CI uploads them with every run, so a
+// $SCREENSHOTS_DIR (default ~/screenshots: /home/node/screenshots in the e2e container;
+// not a fixed name in the shared temp directory); CI uploads them with every run, so a
 // pull request shows what its change looks like. docs/screenshots/ keeps copies of the
 // amo-*.png ones, for the README and the addons.mozilla.org listing.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { By, until } from "selenium-webdriver";
 import { GOTIFY, chrome, driver, ext, gotify, openExt, saveOptions, startFirefox, waitFor } from "./lib.mjs";
 
-const OUT = process.env.SCREENSHOTS_DIR ?? "/tmp/screenshots";
+const OUT = process.env.SCREENSHOTS_DIR ?? path.join(os.homedir(), "screenshots");
 const DEMO = "Basic " + Buffer.from("demo:demo-password").toString("base64");
 
 // Demo applications: name, icon colour, icon letter.
