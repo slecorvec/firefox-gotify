@@ -3,83 +3,22 @@
 // state (one server, one browser profile), like a user going through the features.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import path from "node:path";
-import { Builder, By, until } from "selenium-webdriver";
-import firefox from "selenium-webdriver/firefox.js";
+import { By, until } from "selenium-webdriver";
+import {
+  GOTIFY, driver, ext, gotify, openExt, optionsOpenedOnInstall, saveOptions, startFirefox, waitFor,
+} from "./lib.mjs";
 
-const GOTIFY = process.env.GOTIFY_URL ?? "http://gotify";
-const ADMIN = "Basic " + Buffer.from(`admin:${process.env.GOTIFY_ADMIN_PASS ?? "admin"}`).toString("base64");
-const EXT_ID = "gotify-unread@slecorvec";
-const EXT_UUID = "6f1c2a3e-0b7d-4e59-9a41-2d8f5c0e7b13"; // pinned so pages have a known URL
-const EXT = `moz-extension://${EXT_UUID}`;
-const SRC = path.resolve(import.meta.dirname, "../../src");
-
-let driver;
 let client; // Gotify client token, as a user would create in the web UI
 const apps = {}; // name → { id, token }
-
-async function gotify(method, url, { auth = ADMIN, body } = {}) {
-  const headers = auth.startsWith("Basic ") ? { Authorization: auth } : { "X-Gotify-Key": auth };
-  if (body) headers["Content-Type"] = "application/json";
-  const res = await fetch(GOTIFY + url, { method, headers, body: body && JSON.stringify(body) });
-  if (!res.ok) throw new Error(`${method} ${url}: HTTP ${res.status} ${await res.text()}`);
-  return res.json();
-}
 
 const push = (app, message, extra = {}) =>
   gotify("POST", "/message", { auth: apps[app].token, body: { message, priority: 5, ...extra } });
 
-// Runs an async function body inside the current extension page (browser.* available).
-async function ext(body, ...args) {
-  const r = await driver.executeAsyncScript(
-    `const done = arguments[arguments.length - 1];
-     (async (...args) => { ${body} })(...Array.from(arguments).slice(0, -1))
-       .then((v) => done({ v }), (e) => done({ e: String(e) }));`, ...args);
-  if (r.e) throw new Error(r.e);
-  return r.v;
-}
-
-// WebDriver may not navigate to moz-extension:// pages: load them from the browser
-// chrome (system principal) into the current tab, then come back to the content.
-async function openExt(page) {
-  await driver.executeScript("window.__stale = true;"); // the old document, until replaced
-  await driver.setContext(firefox.Context.CHROME);
-  await driver.executeScript("openTrustedLinkIn(arguments[0], 'current');", `${EXT}/${page}`);
-  await driver.setContext(firefox.Context.CONTENT);
-  await waitFor(`${page} loaded`, async () =>
-    (await driver.getCurrentUrl()).startsWith(`${EXT}/${page}`) &&
-    (await driver.executeScript("return !window.__stale && document.readyState === 'complete';")));
-}
-
 const badge = () => ext("return browser.action.getBadgeText({});");
 const pollNow = () => ext('await browser.runtime.sendMessage({ type: "poll" });');
 
-async function waitFor(what, fn, timeout = 15000) {
-  const end = Date.now() + timeout;
-  let last;
-  while (Date.now() < end) {
-    try { last = await fn(); if (last) return last; } catch (e) { last = e; }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`timeout waiting for ${what} (last: ${last})`);
-}
-
 async function waitBadge(expected, timeout) {
   await waitFor(`badge "${expected}"`, async () => (await badge()) === expected, timeout);
-}
-
-async function saveOptions({ url, token, interval }) {
-  await openExt("options.html");
-  await driver.wait(until.elementLocated(By.css("body[data-ready]")), 15000); // stored values filled in
-  for (const [id, value] of Object.entries({ url, token, interval })) {
-    const input = await driver.findElement(By.id(id));
-    await input.clear();
-    await input.sendKeys(String(value));
-  }
-  await driver.findElement(By.css("button[type=submit]")).click();
-  const status = await driver.findElement(By.id("status"));
-  await driver.wait(async () => (await status.getText()) !== "", 15000);
-  return status.getText();
 }
 
 before(async () => {
@@ -87,28 +26,23 @@ before(async () => {
   for (const name of ["backups", "alerts"]) apps[name] = await gotify("POST", "/application", { body: { name } });
   client = (await gotify("POST", "/client", { body: { name: "e2e" } })).token;
   await push("backups", "sent before the extension was configured");
-
-  const options = new firefox.Options()
-    .addArguments("-headless")
-    .setBinary(process.env.FIREFOX_BIN ?? "/usr/bin/firefox-esr")
-    .setPreference("extensions.webextensions.uuids", JSON.stringify({ [EXT_ID]: EXT_UUID }))
-    // grant optional host permissions without the doorhanger a user would click
-    .setPreference("extensions.webextOptionalPermissionPrompts", false)
-    // no D-Bus notification daemon in the container: Firefox's own alert windows, which
-    // stay open long enough for notifications.getAll() to see them
-    .setPreference("alerts.useSystemBackend", false);
-  driver = await new Builder().forBrowser("firefox").setFirefoxOptions(options)
-    .setFirefoxService(new firefox.ServiceBuilder(process.env.GECKODRIVER ?? "/usr/local/bin/geckodriver")
-      .addArguments("--allow-system-access")) // chrome context, for openExt()
-    .build();
-  await driver.installAddon(SRC, true);
+  await startFirefox();
 });
 
 after(async () => { await driver?.quit(); });
 
-test("before configuration: the badge asks for the options", async () => {
+test("first install: the options open, with the setup steps", async () => {
+  assert.ok(optionsOpenedOnInstall, "about:addons opened on the options");
   await openExt("options.html");
+  assert.equal((await driver.findElements(By.css("ol.steps li"))).length, 3);
+});
+
+test("before configuration: the badge and the popup lead to the options", async () => {
   await waitBadge("?");
+  await openExt("popup.html");
+  const setup = await driver.findElement(By.id("setup"));
+  await driver.wait(until.elementIsVisible(setup), 15000);
+  assert.match(await driver.findElement(By.id("status")).getText(), /^Not set up yet/);
 });
 
 test("connects to a Gotify server at a configurable URL", async () => {
@@ -160,6 +94,10 @@ test("popup: unread messages since the last opening, safe text, clickable links"
   assert.equal(items.length, 4, "3 unread + the one sent before configuration");
   assert.equal((await driver.findElements(By.css("#list li.unread"))).length, 3);
   assert.equal(await driver.findElement(By.id("summary")).getText(), "3 unread");
+  // "Earlier" separates the unread messages from the read one, and only there
+  const separators = await driver.executeScript(`return [...document.querySelectorAll("#list li")]
+    .map((li) => getComputedStyle(li, "::before").content);`);
+  assert.deepEqual(separators, ["none", "none", "none", '"Earlier"']);
 
   // message content is text: the HTML payload is displayed, never parsed
   assert.equal((await driver.findElements(By.css("#list .title *, #list .body :not(a)"))).length, 0);

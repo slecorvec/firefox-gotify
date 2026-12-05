@@ -7,6 +7,12 @@
 </head>
 <body class="options">
   <form id="form">
+    <ol class="steps">
+      <li>In the Gotify web UI: <b>Clients → Create client</b>, then copy its token.</li>
+      <li>Fill in your server's URL and that token below, then <b>Save and test</b>.</li>
+      <li>Allow access to your server when Firefox asks. Nothing to set up on the Gotify
+        side: no CORS setting is needed.</li>
+    </ol>
     <label>Server URL
       <input id="url" type="url" placeholder="https://gotify.example.com" required>
     </label>
@@ -16,7 +22,6 @@
     <label>Poll interval (minutes)
       <input id="interval" type="number" min="1" max="1440" step="1" value="1" required>
     </label>
-    <p class="hint">Create a client in the Gotify web UI (Clients → Create client) and paste its token.</p>
     <button type="submit">Save and test</button>
     <p id="status" role="status"></p>
   </form>
