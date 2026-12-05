@@ -9,13 +9,24 @@ it, pushes the tag and approves the signing.
    `## X.Y.Z — unreleased` heading of `CHANGELOG.md` into `## X.Y.Z — YYYY-MM-DD`.
    If it changed [`docs/amo-listing.md`](docs/amo-listing.md) or the screenshots, copy
    them to the AMO product page once the version is out.
-2. Merge it, then tag that commit on `master` and push the tag:
+2. Merge it, wait for its CI run on `master` to be green, then tag that commit, from
+   git or from the web UI:
 
    ```sh
    git switch master && git pull
    git tag -a vX.Y.Z -m "vX.Y.Z"
    git push origin vX.Y.Z
    ```
+
+   Web UI (it creates a tag only by publishing a release): *Releases* → **Draft a new
+   release** → **Choose a tag**, type `vX.Y.Z`, **Create new tag on publish**, target
+   `master` → title `vX.Y.Z`, notes left empty (the workflow writes them) → **Publish
+   release**. The workflow attaches the zip, its `.sha256` and the CHANGELOG section to
+   that release.
+
+   Or with Claude Code on your computer (your own credentials): `/release X.Y.Z` runs
+   the checks, pushes the tag and follows the workflow
+   ([`.claude/skills/release/SKILL.md`](.claude/skills/release/SKILL.md)).
 
 3. [`release.yml`](.github/workflows/release.yml) then:
    - checks that the tag equals the manifest version, runs `web-ext lint` and the
@@ -24,7 +35,8 @@ it, pushes the tag and approves the signing.
      *Attestations*);
    - publishes a GitHub release with the zip, its `.sha256` and the CHANGELOG section;
    - if the repository variable `AMO_SIGN` is `true`, waits for the owner's approval
-     (environment `amo`), then submits the version to addons.mozilla.org (listed
+     (*Actions* → the *Release* run → **Review deployments** → `amo` → **Approve and
+     deploy**), then submits the version to addons.mozilla.org (listed
      channel). Mozilla reviews and signs it; users get it as an update.
 
 Anyone can check that a release zip was built by this workflow from this repository:

@@ -89,8 +89,16 @@ jobs:
           EOT
         env:
           VERSION: ${{ needs.build.outputs.version }}
-      - name: Create the release
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+      # A tag pushed from git: create the release. A tag created from the web UI comes
+      # with the release published there: attach the files and the notes to it.
+      - name: Create the release, or complete the one published from the web UI
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --silent 2> /dev/null; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
 

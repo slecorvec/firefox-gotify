@@ -98,6 +98,9 @@ E2E gotchas (Firefox ESR, geckodriver, selenium-webdriver, headless):
   to also flag changes to `src/manifest.json` (permissions, CSP), `test/e2e/`,
   `.dockerignore` and network calls in `src/`.
 - No secret in the repo or in the session. The addons.mozilla.org signing credentials
-  stay out of reach of the agent (a release is the owner's action).
+  stay out of reach of the agent (a release is the owner's action). The tag ruleset
+  refuses `v*` tags from a cloud session (HTTP 403): never work around it. The owner
+  releases from the GitHub web UI, or runs `/release X.Y.Z`
+  (`.claude/skills/release/SKILL.md`) in a session holding their own credentials.
 - Workflows follow claude-conf `rules/git.md`, plus container images pinned by digest;
   `scorecard.yml` needs `permissions: read-all`.
