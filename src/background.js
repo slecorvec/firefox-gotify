@@ -131,5 +131,7 @@ async function schedule() {
 browser.alarms.onAlarm.addListener((a) => (a.name === "poll" ? poll() : undefined));
 browser.runtime.onStartup.addListener(schedule);
 browser.runtime.onInstalled.addListener(schedule);
+// First install: open the options, where the setup steps are (not on updates).
+browser.runtime.onInstalled.addListener(({ reason }) => (reason === "install" ? browser.runtime.openOptionsPage() : undefined));
 // Re-enabling the add-on fires neither event and its alarms are gone: re-arm here.
 browser.alarms.get("poll").then((a) => a || schedule());

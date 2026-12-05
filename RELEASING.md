@@ -7,6 +7,8 @@ it, pushes the tag and approves the signing.
 
 1. A pull request sets the version in `src/manifest.json` and turns the
    `## X.Y.Z — unreleased` heading of `CHANGELOG.md` into `## X.Y.Z — YYYY-MM-DD`.
+   If it changed [`docs/amo-listing.md`](docs/amo-listing.md) or the screenshots, copy
+   them to the AMO product page once the version is out.
 2. Merge it, then tag that commit on `master` and push the tag:
 
    ```sh

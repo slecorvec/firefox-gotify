@@ -18,6 +18,8 @@ on conflict.
 | `src/`                         | The extension as shipped: no dependency, no build step       |
 | `test/unit/`                   | Property tests (fast-check) of `src/gotify.js`, in Node      |
 | `test/e2e/`                    | Throwaway Gotify server + headless Firefox ESR (geckodriver) |
+| `docs/screenshots/`            | From `test/e2e/screenshots.test.mjs`, for README and AMO     |
+| `docs/amo-listing.md`          | addons.mozilla.org listing text, copied by hand to AMO       |
 | `.github/workflows/ci.yml`     | MegaLinter, gitleaks (full history), e2e                     |
 | `.github/` (others)            | CodeQL and OpenSSF Scorecard workflows, Dependabot config    |
 | `CONTRIBUTING.md`, `README.md` | Rules for contributors; README "Features" list               |

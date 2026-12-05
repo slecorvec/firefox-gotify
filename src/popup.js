@@ -117,7 +117,9 @@ function setupDelete(cfg, messages, items, lastReadId, appName) {
 async function render() {
   const cfg = await getConfig();
   if (!cfg.url || !cfg.token) {
-    $("status").textContent = "Set the server and token in the extension options.";
+    $("status").textContent = "Not set up yet: give your Gotify server and a client token in the options.";
+    $("setup").hidden = false;
+    $("setup").onclick = () => { browser.runtime.openOptionsPage(); window.close(); };
     return;
   }
   $("open").onclick = (ev) => { ev.preventDefault(); openTab(cfg.url); };

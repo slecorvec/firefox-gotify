@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Gotify Unread",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Unofficial Gotify client: notifications, clickable links, a per-application filter and an unread badge since you last read. Logo: github.com/gotify/logo (CC BY 4.0).",
+  "homepage_url": "https://github.com/slecorvec/firefox-gotify",
   "icons": { "48": "icons/gotify.svg", "96": "icons/gotify.svg" },
   "permissions": ["alarms", "declarativeNetRequestWithHostAccess", "notifications", "storage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],

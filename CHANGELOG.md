@@ -3,6 +3,25 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 — 2026-12-05
+
+### Added
+
+- Setup guidance: the options open on the first install, with the three setup steps
+  above the form; the popup offers a button to them until a server is set.
+- README: install from addons.mozilla.org, setup steps (no CORS setting needed),
+  troubleshooting by badge, screenshots. The addons.mozilla.org listing text is kept in
+  `docs/amo-listing.md`.
+- Screenshots of the popup and the options, light and dark, taken by the end-to-end
+  run from a demo data set and attached to every CI run.
+- Homepage link (`homepage_url`) in the add-ons manager.
+
+### Changed
+
+- Unread messages stand out, above all in dark mode: a stronger tint and a lighter
+  accent in dark mode, bold titles, and the read messages dimmed under an *Earlier*
+  separator.
+
 ## 1.0.0 — 2026-11-28
 
 ### Added

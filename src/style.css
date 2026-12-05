@@ -4,6 +4,15 @@
   --accent: #3b7dd8;
   --muted: #888;
   --danger: #d33;
+  --unread-mix: 10%; /* share of the accent in an unread message's background */
+}
+
+/* On a dark background a light tint barely shows: a lighter accent, a stronger tint. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #6ea8ff;
+    --unread-mix: 22%;
+  }
 }
 
 body {
@@ -28,7 +37,7 @@ li {
 
 li.unread {
   padding-left: 9px;
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: color-mix(in srgb, var(--accent) var(--unread-mix), transparent);
   border-left: 3px solid var(--accent);
 }
 
@@ -138,7 +147,7 @@ button {
 
 .title {
   margin-top: 2px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .body {
@@ -159,7 +168,41 @@ button {
   gap: 4px;
 }
 
-.options .hint {
+.options .steps {
+  padding-left: 20px;
   margin: 0;
+  line-height: 1.5;
+}
+
+.options .steps li {
+  padding: 0;
+  border: 0;
+}
+
+#setup {
+  margin: 8px 12px 12px;
+}
+
+/* Unread messages (after the generic rules: these are more specific). */
+li.unread .title {
+  font-weight: 700;
+}
+
+/* Next to unread messages, read ones step back. */
+#list:has(li.unread:not([hidden])) li:not(.unread) {
+  color: color-mix(in srgb, currentcolor 70%, transparent);
+}
+
+/* "Earlier" above the first visible read message that follows a visible unread one. */
+li.unread:not([hidden]) ~ li:not(.unread, [hidden], li:not(.unread, [hidden]) ~ li)::before {
+  display: block;
+  padding: 4px 12px;
+  margin: -8px -12px 8px;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  content: "Earlier";
+  border-bottom: 1px solid color-mix(in srgb, currentcolor 10%, transparent);
 }
