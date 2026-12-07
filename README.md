@@ -175,8 +175,9 @@ weekly.
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 Dependencies (development tools and test images only) are updated by Dependabot every
-week. Minor and patch updates of npm packages and Docker images merge by themselves
-once CI is green; GitHub Actions and major updates wait for a review.
+week, each release proposed only 3 days after it is published. GitHub Actions updates,
+and minor and patch updates of npm packages and Docker images, merge by themselves once
+CI is green; major npm and Docker updates wait for a review.
 
 ## License
 
