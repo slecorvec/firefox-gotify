@@ -1,11 +1,15 @@
 version: 2
-# Minor and patch updates of npm and Docker dependencies merge by themselves once CI is
-# green (dependabot-automerge.yml); GitHub Actions and major updates wait for review.
+# GitHub Actions updates, and minor and patch updates of npm and Docker dependencies,
+# merge by themselves once CI is green (dependabot-automerge.yml); major npm and Docker
+# updates wait for review. Cooldown: a release is proposed only 3 days after it is
+# published, so a hijacked release is usually pulled before it lands here.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
     groups:
       actions:
         patterns: ["*"]
@@ -13,6 +17,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
     groups:
       dev-dependencies:
         patterns: ["*"]
@@ -21,7 +27,11 @@ updates:
     directory: /test/e2e
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
   - package-ecosystem: docker-compose
     directory: /test/e2e
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
