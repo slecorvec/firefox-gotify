@@ -4,12 +4,12 @@ Firefox MV3 extension: Gotify notifications and an unread badge since last read.
 Canonical repository: GitHub `slecorvec/firefox-gotify`. The agent works in Claude Code
 on the web (cloud sessions); nothing here depends on any other infrastructure.
 
-Generic rules — personality, language, git and pull requests (review before the PR,
-GitHub REST API from a cloud session, workflow hardening), untrusted content and the
-`untrusted-reader` / `verifier` agents — come from
-[claude-conf](https://github.com/slecorvec/claude-conf), installed by the cloud
-environment's setup script. This file holds what is specific to this repository and wins
-on conflict.
+Generic rules (`.claude/rules/`: personality, language, git and pull requests, secrets,
+untrusted content), agents and skills are copied from
+[claude-conf](https://github.com/slecorvec/claude-conf) at the commit pinned in
+`.claude/claude-conf.txt`. Never edit a file that list covers: change claude-conf, then run
+`.claude/sync.sh --update`. This file holds what is specific to this repository and wins on
+conflict.
 
 ## Layout
 
@@ -20,7 +20,7 @@ on conflict.
 | `test/e2e/`                    | Throwaway Gotify server + headless Firefox ESR (geckodriver) |
 | `docs/screenshots/`            | From `test/e2e/screenshots.test.mjs`, for README and AMO     |
 | `docs/amo-listing.md`          | addons.mozilla.org listing text, copied by hand to AMO       |
-| `.github/workflows/ci.yml`     | MegaLinter, gitleaks (full history), e2e                     |
+| `.github/workflows/ci.yml`     | MegaLinter, claude-conf copies, gitleaks (full history), e2e |
 | `.github/` (others)            | CodeQL and OpenSSF Scorecard workflows, Dependabot config    |
 | `CONTRIBUTING.md`, `README.md` | Rules for contributors; README "Features" list               |
 | `.github/…/release.yml`        | Tag `vX.Y.Z` → zip, provenance attestation, release, AMO     |
@@ -39,7 +39,7 @@ on conflict.
 - Follow `CONTRIBUTING.md` (dependency-free `src/`, DOM built without HTML strings, a
   feature comes with its README line and its e2e check); a user-visible change also
   updates `CHANGELOG.md`.
-- REST calls (claude-conf `rules/git.md`): `R=repos/slecorvec/firefox-gotify`.
+- REST calls (`.claude/rules/git.md`): `R=repos/slecorvec/firefox-gotify`.
 
 ## Testing
 
@@ -94,10 +94,10 @@ E2E gotchas (Firefox ESR, geckodriver, selenium-webdriver, headless):
 ## Security
 
 - External PRs: never run the e2e on them — it builds and runs their code in a session
-  that can push as the owner (claude-conf `rules/untrusted.md`). Brief `untrusted-reader`
+  that can push as the owner (`.claude/rules/untrusted.md`). Brief `untrusted-reader`
   to also flag changes to `src/manifest.json` (permissions, CSP), `test/e2e/`,
   `.dockerignore` and network calls in `src/`.
 - No secret in the repo or in the session. The addons.mozilla.org signing credentials
   stay out of reach of the agent (a release is the owner's action).
-- Workflows follow claude-conf `rules/git.md`, plus container images pinned by digest;
+- Workflows follow `.claude/rules/git.md`, plus container images pinned by digest;
   `scorecard.yml` needs `permissions: read-all`.
