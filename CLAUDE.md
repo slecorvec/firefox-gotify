@@ -4,8 +4,8 @@ Firefox MV3 extension: Gotify notifications and an unread badge since last read.
 Canonical repository: GitHub `slecorvec/firefox-gotify`. The agent works in Claude Code
 on the web (cloud sessions); nothing here depends on any other infrastructure.
 
-Generic rules (`.claude/rules/`: personality, language, git and pull requests, secrets,
-untrusted content), agents and skills are copied from
+Generic rules (`.claude/rules/`: personality, language, git and pull requests, tests,
+secrets, untrusted content), agents and skills are copied from
 [claude-conf](https://github.com/slecorvec/claude-conf) at the commit pinned in
 `.claude/claude-conf.txt`. Never edit a file that list covers: change claude-conf, then run
 `.claude/sync.sh --update`. This file holds what is specific to this repository and wins on

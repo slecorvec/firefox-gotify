@@ -1,4 +1,4 @@
-commit c280136ce09baceb8488c85da4b4ffab43a920ef
+commit ac29823481c9681552840bb88998fd16468704bc
 # Copied from https://github.com/slecorvec/claude-conf by .claude/sync.sh.
 # Do not edit the copies here: change claude-conf, then run .claude/sync.sh --update.
 sync.sh
